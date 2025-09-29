@@ -4,7 +4,8 @@
 #   python menu_y_merienda_semana_html.py --this-week --html semana.html
 #   python menu_y_merienda_semana_html.py --week-start 2025-09-29 --html semana.html
 #   python menu_y_merienda_semana_html.py --date 2025-10-01
-
+from pathlib import Path
+import re
 from urllib.request import urlopen
 from datetime import datetime, date, time, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -41,6 +42,71 @@ LIMITES = {"untar": 2}  # máx untables/semana
 # Combos aptos 2–3 años
 COMBOS_NORMAL    = [("fruta","lacteo"),("fruta","cereal"),("fruta","cereal","untar"),("lacteo","cereal","fruta"),("lacteo","fruta","topping")]
 COMBOS_TRITURADO = [("fruta","lacteo"),("fruta","cereal"),("lacteo","cereal","fruta")]
+
+# INDICES DE HTML
+
+def build_index_page(docs_dir: str | Path, site_title: str = "Menús y meriendas"):
+    """Crea/actualiza docs/index.html listando todos los 'semana-YYYY-MM-DD.html'."""
+    docs = Path(docs_dir)
+    weeks = []
+    pat = re.compile(r"^semana-(\d{4}-\d{2}-\d{2})\.html$")
+    for f in docs.glob("semana-*.html"):
+        m = pat.match(f.name)
+        if m:
+            weeks.append(m.group(1))  # 'YYYY-MM-DD'
+
+    if not weeks:
+        weeks_html = "<p>(Aún no hay semanas generadas)</p>"
+    else:
+        weeks.sort(reverse=True)  # más recientes arriba
+        items = []
+        for iso in weeks:
+            y, m, d = iso.split("-")
+            items.append(f"<li data-date='{iso}'><a href='semana-{iso}.html'>Semana {d}/{m}/{y}</a></li>")
+        weeks_html = "<ul id='weeks-list'>\n" + "\n".join(items) + "\n</ul>"
+
+    index_html = f"""<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site_title}</title>
+<style>
+  :root {{ color-scheme: light dark; }}
+  body {{ font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 28px; }}
+  h1 {{ margin: 0 0 12px 0; font-size: 28px; }}
+  .muted {{ color:#666; margin-bottom: 18px; }}
+  #search {{ width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 8px; border:1px solid #ddd; margin: 6px 0 16px 0; }}
+  ul {{ list-style: none; padding: 0; }}
+  li {{ margin: 8px 0; }}
+  a {{ text-decoration: none; }}
+  a:hover {{ text-decoration: underline; }}
+  @media (prefers-color-scheme: dark) {{
+    .muted {{ color:#aaa; }}
+    #search {{ background:#111; color:#eee; border-color:#333; }}
+  }}
+</style>
+<h1>{site_title}</h1>
+<div class="muted">Selecciona una semana o busca por fecha (YYYY-MM-DD).</div>
+<input id="search" placeholder="Buscar (ej. 2025-10-01, 2025-10, 2025)">
+
+{weeks_html}
+
+<script>
+ const input = document.getElementById('search');
+ const list = document.getElementById('weeks-list');
+ if (input && list) {{
+   input.addEventListener('input', () => {{
+     const q = input.value.trim().toLowerCase();
+     for (const li of list.querySelectorAll('li')) {{
+       const d = li.getAttribute('data-date') || '';
+       li.style.display = (d.toLowerCase().includes(q)) ? '' : 'none';
+     }}
+   }});
+ }}
+</script>
+</html>"""
+    (docs / "index.html").write_text(index_html, encoding="utf-8")
+
 
 # ---------- ICS helpers ----------
 def unfold_ical_lines(text: str):
@@ -492,6 +558,7 @@ def main():
             with open(args.html, "w", encoding="utf-8") as f:
                 f.write(html)
             print(f"\n[✓] HTML generado: {args.html}")
+            build_index_page(Path(args.html).parent, site_title="Menús y meriendas")
 
     else:
         target = datetime.now(MADRID).date() if not args.date else datetime.strptime(args.date,"%Y-%m-%d").date()
