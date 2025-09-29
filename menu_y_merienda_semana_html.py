@@ -4,6 +4,7 @@
 #   python menu_y_merienda_semana_html.py --this-week --html semana.html
 #   python menu_y_merienda_semana_html.py --week-start 2025-09-29 --html semana.html
 #   python menu_y_merienda_semana_html.py --date 2025-10-01
+import re
 from pathlib import Path
 import re
 from urllib.request import urlopen
@@ -46,7 +47,7 @@ COMBOS_TRITURADO = [("fruta","lacteo"),("fruta","cereal"),("lacteo","cereal","fr
 # INDICES DE HTML
 
 def build_index_page(docs_dir: str | Path, site_title: str = "Menús y meriendas"):
-    """Crea/actualiza docs/index.html listando todos los 'semana-YYYY-MM-DD.html'."""
+    """Genera docs/index.html con buscador arriba, menú desplegable de semanas y la semana actual embebida."""
     docs = Path(docs_dir)
     weeks = []
     pat = re.compile(r"^semana-(\d{4}-\d{2}-\d{2})\.html$")
@@ -55,15 +56,44 @@ def build_index_page(docs_dir: str | Path, site_title: str = "Menús y meriendas
         if m:
             weeks.append(m.group(1))  # 'YYYY-MM-DD'
 
-    if not weeks:
-        weeks_html = "<p>(Aún no hay semanas generadas)</p>"
+    weeks = sorted(weeks)  # ascendente
+    # Calcular el lunes de la semana "actual"
+    today = date.today()
+    current_monday = today - timedelta(days=today.weekday())
+    current_iso = current_monday.isoformat()
+
+    # Elegir cuál mostrar en el iframe:
+    # 1) si existe la actual -> esa
+    # 2) si no, la más reciente anterior disponible
+    show_iso = None
+    if current_iso in weeks:
+        show_iso = current_iso
     else:
-        weeks.sort(reverse=True)  # más recientes arriba
-        items = []
-        for iso in weeks:
-            y, m, d = iso.split("-")
-            items.append(f"<li data-date='{iso}'><a href='semana-{iso}.html'>Semana {d}/{m}/{y}</a></li>")
-        weeks_html = "<ul id='weeks-list'>\n" + "\n".join(items) + "\n</ul>"
+        # buscar la mayor < current_iso
+        prev = [w for w in weeks if w <= current_iso]
+        if prev:
+            show_iso = prev[-1]
+        elif weeks:
+            show_iso = weeks[-1]  # cualquier disponible (la última)
+
+    # Construir <option> del selector (más recientes primero)
+    options_html = "\n".join(
+        f"<option value='semana-{w}.html' {'selected' if w==show_iso else ''}>Semana {w}</option>"
+        for w in sorted(weeks, reverse=True)
+    ) if weeks else "<option>(sin semanas)</option>"
+
+    # Lista (oculta) alternativa por si prefieres clics en lugar de select (queda dentro del <details>)
+    list_html = ""
+    if weeks:
+        items = "\n".join(
+            f"<li><a href='semana-{w}.html'>Semana {w}</a></li>"
+            for w in sorted(weeks, reverse=True)
+        )
+        list_html = f"<ul class='week-list'>{items}</ul>"
+
+    # Si no hay semanas aún
+    iframe_src = f"semana-{show_iso}.html" if show_iso else "about:blank"
+    current_label = show_iso or "(sin semanas generadas)"
 
     index_html = f"""<!doctype html>
 <html lang="es">
@@ -72,39 +102,83 @@ def build_index_page(docs_dir: str | Path, site_title: str = "Menús y meriendas
 <title>{site_title}</title>
 <style>
   :root {{ color-scheme: light dark; }}
+  * {{ box-sizing: border-box; }}
   body {{ font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 28px; }}
-  h1 {{ margin: 0 0 12px 0; font-size: 28px; }}
-  .muted {{ color:#666; margin-bottom: 18px; }}
-  #search {{ width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 8px; border:1px solid #ddd; margin: 6px 0 16px 0; }}
-  ul {{ list-style: none; padding: 0; }}
-  li {{ margin: 8px 0; }}
+  h1 {{ margin: 0 0 8px 0; font-size: 28px; }}
+  .muted {{ color:#666; margin-bottom: 16px; }}
+  #search {{ width: 100%; max-width: 360px; padding: 10px 12px; border-radius: 8px; border:1px solid #ddd; margin: 6px 0 14px 0; }}
+  details {{ margin: 8px 0 14px 0; }}
+  details > summary {{ cursor: pointer; user-select: none; font-weight: 600; }}
+  .picker {{ display:flex; gap:10px; align-items:center; margin: 10px 0; }}
+  select {{ padding: 8px 10px; border-radius: 8px; border:1px solid #ddd; min-width: 260px; }}
+  .week-list {{ list-style:none; padding-left: 0; margin: 8px 0 0 0; columns: 2; column-gap: 24px; }}
+  .week-list li {{ margin: 6px 0; break-inside: avoid; }}
   a {{ text-decoration: none; }}
   a:hover {{ text-decoration: underline; }}
+  .current-info {{ margin: 10px 0; font-size: 14px; color:#666; }}
+  iframe {{ width: 100%; height: 75vh; border: 1px solid #e5e5e5; border-radius: 12px; }}
   @media (prefers-color-scheme: dark) {{
     .muted {{ color:#aaa; }}
     #search {{ background:#111; color:#eee; border-color:#333; }}
+    select {{ background:#111; color:#eee; border-color:#333; }}
+    iframe {{ border-color:#333; }}
   }}
 </style>
 <h1>{site_title}</h1>
-<div class="muted">Selecciona una semana o busca por fecha (YYYY-MM-DD).</div>
+<div class="muted">Selecciona una semana o busca por fecha (YYYY-MM-DD). Debajo se muestra la semana actual.</div>
+
+<!-- Buscador arriba -->
 <input id="search" placeholder="Buscar (ej. 2025-10-01, 2025-10, 2025)">
 
-{weeks_html}
+<!-- Menú desplegable oculto con selector -->
+<details>
+  <summary>Elegir semana</summary>
+  <div class="picker">
+    <label for="week-select">Semana:</label>
+    <select id="week-select">{options_html}</select>
+    <a id="open-week" href="{iframe_src}" target="_blank">Abrir en nueva pestaña</a>
+  </div>
+  {list_html}
+</details>
+
+<div class="current-info">Semana mostrada: <strong>{current_label}</strong></div>
+<iframe id="week-frame" src="{iframe_src}" loading="lazy"></iframe>
 
 <script>
- const input = document.getElementById('search');
- const list = document.getElementById('weeks-list');
- if (input && list) {{
-   input.addEventListener('input', () => {{
-     const q = input.value.trim().toLowerCase();
-     for (const li of list.querySelectorAll('li')) {{
-       const d = li.getAttribute('data-date') || '';
-       li.style.display = (d.toLowerCase().includes(q)) ? '' : 'none';
-     }}
-   }});
- }}
+  // Filtro por texto: oculta <li> cuyo data-date no contenga la consulta
+  (function(){{
+    const input = document.getElementById('search');
+    const list = document.querySelector('.week-list');
+    if (input && list) {{
+      input.addEventListener('input', () => {{
+        const q = input.value.trim().toLowerCase();
+        for (const li of list.querySelectorAll('li')) {{
+          const t = (li.textContent || '').toLowerCase();
+          li.style.display = t.includes(q) ? '' : 'none';
+        }}
+      }});
+    }}
+  }})();
+
+  // Selector: cambia el src del iframe y el enlace "Abrir"
+  (function(){{
+    const sel = document.getElementById('week-select');
+    const frame = document.getElementById('week-frame');
+    const link = document.getElementById('open-week');
+    const info = document.querySelector('.current-info strong');
+    if (!sel || !frame) return;
+    sel.addEventListener('change', () => {{
+      const url = sel.value;
+      frame.src = url;
+      if (link) link.href = url;
+      // extraer YYYY-MM-DD del nombre
+      const m = url.match(/semana-(\\d{{4}}-\\d{{2}}-\\d{{2}})\\.html/);
+      info && (info.textContent = m ? m[1] : url);
+    }});
+  }})();
 </script>
 </html>"""
+
     (docs / "index.html").write_text(index_html, encoding="utf-8")
 
 
