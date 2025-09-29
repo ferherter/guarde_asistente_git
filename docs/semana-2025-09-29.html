@@ -1,0 +1,122 @@
+<!doctype html>
+    <html lang="es">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meriendas de la semana</title>
+    
+        <style>
+        :root { color-scheme: light dark; }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 28px; }
+        h1 { margin: 0 0 6px 0; font-size: 28px; }
+        h2 { margin: 28px 0 10px 0; font-size: 20px; }
+        .muted { color: #666; font-size: 14px; margin-bottom: 20px; }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin: 12px 0 24px 0;
+        }
+        /* responsive: en móviles 1-2-3 columnas */
+        @media (max-width: 1200px) { .week-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 900px)  { .week-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 640px)  { .week-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 420px)  { .week-grid { grid-template-columns: 1fr; } }
+
+        .cell {
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            min-height: 160px;
+            overflow: hidden;
+        }
+        .cell-head {
+            display: flex; align-items: baseline; gap: 8px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            background: #f7f7f7;
+        }
+        .dow { font-weight: 600; }
+        .date { margin-left: auto; color: #777; font-variant-numeric: tabular-nums; }
+
+        .cell-body { padding: 10px 12px; }
+        /* Oculta h3 internos del bloque capturado para no duplicar fecha */
+        .cell-body h3 { display: none; }
+        .cell-body .menu { margin: 4px 0 8px 0; }
+        .cell-body .snack { margin: 2px 0; padding-left: 2px; }
+
+        table.shopping { border-collapse: collapse; width: 100%; margin-top: 8px; }
+        table.shopping th, table.shopping td { border: 1px solid #e5e5e5; padding: 10px 12px; }
+        table.shopping th { text-align: left; background: #f3f3f3; }
+        table.shopping td.num { text-align: right; width: 120px; }
+        .ico { display:inline-block; width: 1.4em; text-align:center; margin-right: 6px; }
+
+        @media (prefers-color-scheme: dark) {
+            body { background: #111; color: #eee; }
+            .muted { color: #aaa; }
+            .cell { background: #1a1a1a; border-color:#333; }
+            .cell-head { background:#222; border-bottom-color:#333; }
+            table.shopping th, table.shopping td { border-color:#333; }
+            table.shopping th { background:#222; }
+        }
+
+        @media print { .muted { display:none } body { margin: 0; } }
+        </style>
+        
+    <body>
+    <h1>Meriendas de la semana</h1>
+    <div class="muted">Semana que empieza el 29/09/2025</div>
+
+    <div class="week-grid">
+        <div class='cell'><div class='cell-head'><div class='dow'>Lunes</div><div class='date'>29/09</div></div><div class='cell-body'><h3>29/09/2025 (Europe/Madrid)</h3>
+<div class='menu'>➡️  Festivo / No lectivo</div></div></div>
+<div class='cell'><div class='cell-head'><div class='dow'>Martes</div><div class='date'>30/09</div></div><div class='cell-body'><h3>30/09/2025 (Europe/Madrid)</h3>
+<div class='menu'>➡️  Festivo / No lectivo</div></div></div>
+<div class='cell'><div class='cell-head'><div class='dow'>Miércoles</div><div class='date'>01/10</div></div><div class='cell-body'><h3>01/10/2025 (Europe/Madrid)</h3>
+<div class='menu'><strong>Menú normal:</strong> Lechuga, tomate, lombarda, Lentejas juliana, Pollo deshuesado al chilindrón, Fruta</div>
+<div class='snack'>Merienda 1: plátano troceada + yogur natural (sin azúcar)</div>
+<div class='snack'>Merienda 2: manzana troceada + tostada integral tierno</div>
+<div class='menu'><strong>Menú triturado:</strong> Triturado de ternera, sémola, Yogur azucarado</div>
+<div class='snack'>Merienda 1: pera madura en compota/triturada + yogur griego (sin azúcar)</div>
+<div class='snack'>Merienda 2: mandarina madura en compota/triturada + pan de molde integral tierno</div></div></div>
+<div class='cell'><div class='cell-head'><div class='dow'>Jueves</div><div class='date'>02/10</div></div><div class='cell-body'><h3>02/10/2025 (Europe/Madrid)</h3>
+<div class='menu'><strong>Menú normal:</strong> Lechuga, zanahoria, maíz, olivas, MACARRONES ECO con bacon, Filete de abadejo con picadillo de ajo y perejil, Fruta</div>
+<div class='snack'>Merienda 1: naranja troceada + kéfir (sin azúcar)</div>
+<div class='snack'>Merienda 2: uvas sin pepitas y partidas + tortitas de maíz (2 uds, sin sal)</div>
+<div class='menu'><strong>Menú triturado:</strong> Triturado de pescado, Yogur azucarado</div>
+<div class='snack'>Merienda 1: melocotón madura en compota/triturada + queso fresco batido (sin azúcar)</div>
+<div class='snack'>Merienda 2: kiwi madura en compota/triturada + tortitas de avena (2 uds, sin sal)</div></div></div>
+<div class='cell'><div class='cell-head'><div class='dow'>Viernes</div><div class='date'>03/10</div></div><div class='cell-body'><h3>03/10/2025 (Europe/Madrid)</h3>
+<div class='menu'><strong>Menú normal:</strong> Lechuga, zanahoria, lombarda, Sopa cubierta con letras, Filete de merluza al horno, Fruta</div>
+<div class='snack'>Merienda 1: fresas troceada + yogur natural (sin azúcar)</div>
+<div class='snack'>Merienda 2: arándanos troceada + tortitas de arroz (2 uds, sin sal)</div>
+<div class='menu'><strong>Menú triturado:</strong> Triturado de ternera, sémola, Yogur azucarado</div>
+<div class='snack'>Merienda 1: plátano madura en compota/triturada + yogur griego (sin azúcar)</div>
+<div class='snack'>Merienda 2: manzana madura en compota/triturada + tostada integral tierno</div></div></div>
+<div class='cell'><div class='cell-head'><div class='dow'>Sábado</div><div class='date'>04/10</div></div><div class='cell-body'><h3>04/10/2025 (Europe/Madrid)</h3>
+<div class='menu'>➡️  Fin de semana</div></div></div>
+<div class='cell'><div class='cell-head'><div class='dow'>Domingo</div><div class='date'>05/10</div></div><div class='cell-body'><h3>05/10/2025 (Europe/Madrid)</h3>
+<div class='menu'>➡️  Fin de semana</div></div></div>
+    </div>
+
+    
+            <h2>Lista de la compra — Opción 1 (todas las ‘Merienda 1’ de la semana)</h2>
+            <table class="shopping">
+            <thead><tr><th>Producto</th><th>Unidades</th></tr></thead>
+            <tbody>
+                <tr><td><span class='ico'>🍓</span> fresas</td><td class='num'>1</td></tr><tr><td><span class='ico'>🥛</span> kéfir</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍑</span> melocotón</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍊</span> naranja</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍐</span> pera</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍌</span> plátano</td><td class='num'>2</td></tr><tr><td><span class='ico'>🥛</span> queso fresco batido</td><td class='num'>1</td></tr><tr><td><span class='ico'>🥛</span> yogur griego</td><td class='num'>2</td></tr><tr><td><span class='ico'>🥛</span> yogur natural</td><td class='num'>2</td></tr>
+            </tbody>
+            </table>
+    
+            <h2>Lista de la compra — Opción 2 (todas las ‘Merienda 2’ de la semana)</h2>
+            <table class="shopping">
+            <thead><tr><th>Producto</th><th>Unidades</th></tr></thead>
+            <tbody>
+                <tr><td><span class='ico'>🫐</span> arándanos</td><td class='num'>1</td></tr><tr><td><span class='ico'>🥝</span> kiwi</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍊</span> mandarina</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍎</span> manzana</td><td class='num'>2</td></tr><tr><td><span class='ico'>🍞</span> pan de molde integral</td><td class='num'>1</td></tr><tr><td><span class='ico'>🫓</span> tortitas de arroz (2 uds)</td><td class='num'>1</td></tr><tr><td><span class='ico'>🌾</span> tortitas de avena (2 uds)</td><td class='num'>1</td></tr><tr><td><span class='ico'>🫓</span> tortitas de maíz (2 uds)</td><td class='num'>1</td></tr><tr><td><span class='ico'>🍞</span> tostada integral</td><td class='num'>2</td></tr><tr><td><span class='ico'>🍇</span> uvas</td><td class='num'>1</td></tr>
+            </tbody>
+            </table>
+    </body>
+    </html>
